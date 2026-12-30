@@ -56,4 +56,12 @@ describe('Booking API safety', () => {
     });
     assert.equal(moved.status, 409);
   });
+
+  it('does not expose DELETE /api/bookings/:id and keeps rows intact', async () => {
+    const before = (await server.api('/api/bookings')).body;
+    const del = await server.api('/api/bookings/1', {method: 'DELETE'});
+    assert.equal(del.status, 404);
+    const after = (await server.api('/api/bookings')).body;
+    assert.equal(after.length, before.length);
+  });
 });

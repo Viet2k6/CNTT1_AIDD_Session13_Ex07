@@ -12,13 +12,8 @@ export default function MyBookingsView() {
 
   const visibleBookings = useMemo(
     () => bookings.filter((booking) => statusFilter === 'all' || booking.status === statusFilter),
-    [statusFilter, loading],
+    [bookings, statusFilter],
   );
-
-  const handleDelete = async (bookingId) => {
-    await fetch(`/api/bookings/${bookingId}`, {method: 'DELETE'});
-    await loadBookings();
-  };
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -88,6 +83,8 @@ export default function MyBookingsView() {
         <p className="muted-text">Đang tải lịch đặt...</p>
       ) : bookings.length === 0 ? (
         <p className="muted-text">Chưa có lịch đặt nào.</p>
+      ) : visibleBookings.length === 0 ? (
+        <p className="muted-text">Không có lịch đặt nào khớp bộ lọc.</p>
       ) : (
         <div className="card-grid">
           {visibleBookings.map((booking) => {
@@ -105,13 +102,6 @@ export default function MyBookingsView() {
                   </span>
                   {booking.seriesId && <span className="series-badge">Lặp hằng tuần</span>}
                 </div>
-                {!isBooked && (
-                  <div className="card-actions">
-                    <button type="button" className="btn-secondary" onClick={() => handleDelete(booking.id)}>
-                      Xóa
-                    </button>
-                  </div>
-                )}
                 {isBooked && (
                   <div className="card-actions">
                     <button

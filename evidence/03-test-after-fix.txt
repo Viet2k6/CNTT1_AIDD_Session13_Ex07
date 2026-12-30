@@ -1,0 +1,21 @@
+$ npm test
+> test
+> node --test
+
+ok 1 - Booking API (14/14)
+ok 2 - date helpers (7/7)
+ok 3 - Booking API safety (7/7)
+    ok 7 - does not expose DELETE /api/bookings/:id and keeps rows intact
+
+# tests 28
+# suites 3
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+
+$ git diff --stat -- server/index.js src/MyBookingsView.jsx
+ server/index.js        |  6 ------
+ src/MyBookingsView.jsx | 18 ++++--------------
+ 2 files changed, 4 insertions(+), 20 deletions(-)

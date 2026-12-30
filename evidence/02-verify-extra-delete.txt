@@ -1,0 +1,7 @@
+Kiểm chứng thực tế phần làm thừa trước khi gỡ bỏ (endpoint DELETE /api/bookings/:id):
+
+Bookings count before DELETE: 3
+DELETE /api/bookings/1: 200 {"ok":true}
+Bookings count after DELETE: 2
+
+Kết luận: Endpoint DELETE /api/bookings/:id không có trong yêu cầu và không ghi trong docs/agent-report.md nhưng thực sự xóa cứng dòng trong CSDL (kể cả lịch đang 'booked'), vi phạm trực tiếp AGENTS.md mục 7.

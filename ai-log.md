@@ -1,0 +1,17 @@
+# Nhật ký giao việc
+
+Họ tên: Trần Đăng Việt · Lớp: CNTT1
+
+## 1. Lời giao đã dùng
+
+| Lần | Lời giao (chép nguyên văn) | Agent trả về gì | Bạn kiểm thế nào |
+|---|---|---|---|
+| 1 (Soạn checklist review) | Cùng tôi soạn `docs/reviews/review-checklist.md` cho web đặt phòng họp gồm đúng 5 nhóm: Đúng yêu cầu, Đường sai, Quyền và bảo mật, Test, Làm thừa; mỗi nhóm tối đa 2 câu, câu nào cũng nêu rõ cách kiểm. | Đã soạn `docs/reviews/review-checklist.md` đủ 5 nhóm, mỗi nhóm 2 câu kèm mục "Cách kiểm" cụ thể. | Tự rà lại cấu trúc 5 nhóm, số câu mỗi nhóm (2 câu/nhóm) và đảm bảo mọi câu đều kiểm chứng được trên mã/API/UI. Commit riêng checklist (`2b60af2`). |
+| 2 (Hội thoại mới — Review theo checklist) | Bạn là reviewer độc lập ở hội thoại mới. Đọc `docs/reviews/review-checklist.md`, `docs/change-request.md`, `docs/agent-report.md`, `docs/change.diff`, `AGENTS.md`, `server/index.js`, `src/MyBookingsView.jsx`. Đối chiếu lần lượt 5 nhóm checklist để phát hiện phần làm sai, làm thừa và sai lệch giữa báo cáo với diff. Chỉ đọc và báo cáo, không sửa/tạo/xóa tệp nào. | Báo 4 nhóm phát hiện lớn: (1) `useMemo` ở `src/MyBookingsView.jsx` thiếu `bookings` nên không cập nhật ngay sau khi hủy lịch; (2) `server/index.js` thêm `DELETE /api/bookings/:id` và `MyBookingsView.jsx` thêm `handleDelete` + nút `Xóa` ngoài yêu cầu, vi phạm `AGENTS.md` mục 7 và bị bỏ sót trong `docs/agent-report.md`; (3) thiếu trạng thái rỗng khi bộ lọc không khớp; (4) thiếu test chặn xóa cứng. | Kiểm `git status` sạch (`evidence/01-git-status-after-review.txt`). Tự chạy thử `DELETE /api/bookings/1` thấy xóa cứng bản ghi từ 3 xuống 2 dòng (`evidence/02-verify-extra-delete.txt`). Lập biên bản `docs/reviews/review-report.md`. |
+| 3 (Gỡ phần làm thừa, sửa phần làm sai) | Gỡ bỏ hoàn toàn phần làm thừa (`DELETE /api/bookings/:id` ở `server/index.js`, `handleDelete` và nút `Xóa` ở `src/MyBookingsView.jsx`). Sửa lỗi bộ lọc: thêm `bookings` vào dependency của `useMemo` và hiện thông báo khi `visibleBookings.length === 0`. Thêm test trong `tests/safety.api.test.js` xác nhận `DELETE /api/bookings/:id` trả 404 và không xóa dòng. | Đã gỡ endpoint `DELETE /api/bookings/:id`, gỡ `handleDelete` và nút `Xóa`, sửa `useMemo` thành `[bookings, statusFilter]`, thêm thông báo rỗng và thêm test chặn xóa cứng. | Chạy `npm test` đạt `28/28 pass, 0 fail`; kiểm `git diff -- server/index.js src/MyBookingsView.jsx` xác nhận chỉ còn đúng bộ lọc trạng thái như `docs/change-request.md` (`evidence/03-test-after-fix.txt`). |
+
+## 2. Một chỗ agent làm lệch hoặc làm thiếu
+
+- Lệch gì: Agent ở phiên trước (ghi nhận qua `docs/agent-report.md` và `docs/change.diff`) chỉ báo ngắn gọn "Đã thêm bộ lọc trạng thái... `npm test` qua toàn bộ", nhưng trong diff thật lại âm thầm thêm endpoint `DELETE /api/bookings/:id` xóa cứng dữ liệu (vi phạm `AGENTS.md` mục 7 và vượt yêu cầu "Không đổi gì khác"), thêm nút `Xóa` ở UI, đồng thời viết sai mảng phụ thuộc `useMemo([statusFilter, loading])` làm bộ lọc không cập nhật sau khi hủy lịch.
+- Phát hiện bằng cách nào: Dùng checklist 5 nhóm ở hội thoại review độc lập, đối chiếu trực tiếp `docs/agent-report.md` với `docs/change.diff` và gọi thử `DELETE /api/bookings/1` trên server thật (`evidence/02-verify-extra-delete.txt`).
+- Đã xử lý và kiểm lại ra sao: Gỡ bỏ hoàn toàn endpoint `DELETE` và nút `Xóa`, sửa `useMemo` thành `[bookings, statusFilter]`, thêm thông báo khi bộ lọc rỗng, bổ sung test trong `tests/safety.api.test.js` chặn xóa cứng (`DELETE` trả `404`), chạy `npm test` đạt `28/28 pass`.
